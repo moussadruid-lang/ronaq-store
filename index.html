@@ -4,17 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>رونق</title>
-<link rel="stylesheet" href="main.css">
+<meta name="description" content="رونق — قطع ذهبية هادئة تُلبس كل يوم، وتُغلَّف هدية. توصيل من الخرج والدفع عند الاستلام.">
+<meta property="og:title" content="رونق">
+<meta property="og:description" content="قطع ذهبية هادئة تُلبس كل يوم، وتُغلَّف هدية.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="/main.css">
 <script>
-window.instinctFile = {
-  initialRoute: decodeURIComponent(location.hash.slice(1) || '/'),
-  route: function (p) { try { history.replaceState(null, '', '#' + p); } catch (e) {} },
-  asset: function (u) { return u; }
-};
+(function () {
+  var path = location.pathname;
+  var hash = location.hash.slice(1);
+  var route = (path && path !== '/' && path !== '/index.html') ? path : (hash ? decodeURIComponent(hash) : '/');
+  window.instinctFile = {
+    initialRoute: route,
+    route: function (p) { try { history.replaceState(null, '', '#' + p); } catch (e) {} },
+    asset: function (u) { return u; }
+  };
+})();
 </script>
 </head>
 <body>
 <div id="root"></div>
-<script src="main.js"></script>
+<script src="/main.js"></script>
 </body>
 </html>
