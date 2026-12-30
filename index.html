@@ -11,76 +11,139 @@
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="/main.css">
 <style>
-  .rq-order { padding-top: 44px; }
-  .rq-order .rq-count { font-size: 11px; font-weight: 600; color: #8A6A62; }
-  .rq-form { display: grid; gap: 12px; margin-top: 2px; }
-  .rq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .rq-grid .rq-wide { grid-column: 1 / -1; }
+  /* ---------- cart button in the store bar ---------- */
+  .rq-cart-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    font: inherit; font-size: 12px; font-weight: 700;
+    color: #571C2B; background: #FFF6E8;
+    border: 1px solid rgba(87,28,43,.18); border-radius: 999px;
+    padding: 7px 11px; cursor: pointer; white-space: nowrap;
+  }
+  .rq-cart-btn svg { width: 15px; height: 15px; display: block; }
+  .rq-cart-count {
+    min-width: 17px; height: 17px; border-radius: 999px;
+    background: #571C2B; color: #FFF6E8;
+    font-size: 10.5px; font-weight: 800; line-height: 17px; text-align: center;
+    padding: 0 4px;
+  }
+  .rq-cart-count[data-empty="1"] { background: rgba(87,28,43,.25); }
+
+  /* ---------- add to cart buttons ---------- */
+  .rq-add {
+    display: block; width: 100%; margin-top: 8px;
+    font: inherit; font-size: 12.5px; font-weight: 700;
+    color: #571C2B; background: #FFF6E8;
+    border: 1px solid rgba(87,28,43,.28); border-radius: 12px;
+    padding: 11px 14px; cursor: pointer;
+  }
+  .rq-add:active { transform: translateY(1px); }
+  .rq-add.rq-added { background: #571C2B; color: #FFF6E8; border-color: #571C2B; }
+  .rq-add-lg { max-width: 420px; font-size: 14px; padding: 14px 18px; }
+
+  /* ---------- sheets ---------- */
+  .rq-sheet {
+    position: fixed; inset: 0; z-index: 9999;
+    background: #FBF6EF;
+    display: flex; flex-direction: column;
+    font-family: "Ronq Sans", -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color: #241A1C;
+  }
+  .rq-sheet[hidden] { display: none; }
+  .rq-sheet-top {
+    position: sticky; top: 0; z-index: 2;
+    background: #571C2B; color: #FFF6E8;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 14px 16px;
+  }
+  .rq-sheet-top h2 {
+    margin: 0; font-family: "Ronq Display", sans-serif;
+    font-size: 17px; font-weight: 800; color: #FFF6E8;
+  }
+  .rq-x {
+    background: rgba(255,246,232,.14); border: 0; color: #FFF6E8;
+    width: 32px; height: 32px; border-radius: 999px; cursor: pointer;
+    font-size: 18px; line-height: 1;
+  }
+  .rq-sheet-body { flex: 1; overflow-y: auto; padding: 16px; -webkit-overflow-scrolling: touch; }
+  .rq-sheet-foot {
+    border-top: 1px solid rgba(87,28,43,.12); background: #FFFCF6;
+    padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+  }
+  .rq-total-row { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+  .rq-total-row span { font-size: 12.5px; color: #8A6A62; font-weight: 700; }
+  .rq-total-row strong { font-family: "Ronq Display", sans-serif; font-size: 20px; color: #571C2B; }
+  .rq-primary {
+    display: block; width: 100%; font: inherit; font-size: 15px; font-weight: 800;
+    color: #FFF6E8; background: #571C2B; border: 0; border-radius: 12px;
+    padding: 15px 18px; cursor: pointer; text-align: center; text-decoration: none;
+  }
+  .rq-primary:disabled { opacity: .45; cursor: default; }
+  .rq-ghost {
+    display: inline-block; margin-top: 10px; font-size: 12.5px; font-weight: 700;
+    color: #571C2B; background: none; border: 0; padding: 6px 0; cursor: pointer;
+    text-decoration: underline;
+  }
+  .rq-empty { text-align: center; padding: 48px 16px; color: #8A6A62; font-size: 13.5px; line-height: 2; }
+  .rq-empty a { color: #571C2B; font-weight: 800; }
+
+  /* cart rows */
+  .rq-row-item {
+    display: grid; grid-template-columns: 64px 1fr auto; gap: 12px;
+    align-items: center; padding: 12px 0;
+    border-bottom: 1px solid rgba(87,28,43,.10);
+  }
+  .rq-row-item img {
+    width: 64px; height: 64px; object-fit: cover;
+    border-radius: 12px; background: #F3EADB; display: block;
+  }
+  .rq-item-name { font-size: 13.5px; font-weight: 800; color: #571C2B; margin: 0 0 3px; }
+  .rq-item-meta { font-size: 11.5px; color: #8A6A62; }
+  .rq-item-line { font-size: 12.5px; font-weight: 700; color: #241A1C; margin-top: 4px; }
+  .rq-item-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .rq-stepper {
+    display: inline-flex; align-items: center; border: 1px solid rgba(87,28,43,.22);
+    border-radius: 10px; overflow: hidden; background: #fff;
+  }
+  .rq-stepper button {
+    width: 32px; height: 32px; border: 0; background: #fff; color: #571C2B;
+    font-size: 16px; font-weight: 800; cursor: pointer; line-height: 1;
+  }
+  .rq-stepper span { min-width: 28px; text-align: center; font-size: 13px; font-weight: 800; }
+  .rq-remove { background: none; border: 0; color: #9A8B86; font-size: 11.5px; cursor: pointer; text-decoration: underline; padding: 0; }
+
+  /* checkout */
+  .rq-summary { background: #FFF6E8; border-radius: 14px; padding: 12px 14px; margin-bottom: 16px; }
+  .rq-summary-line { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; padding: 4px 0; color: #4D3533; }
+  .rq-summary-line b { font-weight: 800; color: #571C2B; }
+  .rq-summary-total { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; font-weight: 800; color: #571C2B; border-top: 1px solid rgba(87,28,43,.15); margin-top: 8px; padding-top: 8px; }
+  .rq-form { display: grid; gap: 12px; }
   .rq-field { display: flex; flex-direction: column; gap: 6px; }
   .rq-field > span { font-size: 12px; font-weight: 700; color: #571C2B; }
   .rq-field > span em { font-style: normal; font-weight: 400; color: #9A8B86; }
-  .rq-field input,
-  .rq-field select,
-  .rq-field textarea {
-    font: inherit;
-    font-size: 14px;
-    line-height: 1.5;
-    color: #241A1C;
-    background: #fff;
-    border: 1px solid rgba(87, 28, 43, 0.18);
-    border-radius: 12px;
-    padding: 12px 14px;
-    width: 100%;
-    box-sizing: border-box;
-    -webkit-appearance: none;
-    appearance: none;
-  }
-  .rq-field select {
-    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23571C2B' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: left 14px center;
-    padding-left: 36px;
+  .rq-field input, .rq-field textarea {
+    font: inherit; font-size: 14px; line-height: 1.5; color: #241A1C; background: #fff;
+    border: 1px solid rgba(87,28,43,.18); border-radius: 12px; padding: 12px 14px;
+    width: 100%; box-sizing: border-box; -webkit-appearance: none; appearance: none;
   }
   .rq-field textarea { resize: vertical; min-height: 56px; }
-  .rq-field input::placeholder,
-  .rq-field textarea::placeholder { color: #A99C97; }
-  .rq-field input:focus,
-  .rq-field select:focus,
-  .rq-field textarea:focus {
-    outline: none;
-    border-color: #571C2B;
-    box-shadow: 0 0 0 3px rgba(233, 180, 76, 0.35);
+  .rq-field input::placeholder, .rq-field textarea::placeholder { color: #A99C97; }
+  .rq-field input:focus, .rq-field textarea:focus {
+    outline: none; border-color: #571C2B; box-shadow: 0 0 0 3px rgba(233,180,76,.35);
   }
-  .rq-field.rq-bad input,
-  .rq-field.rq-bad select,
-  .rq-field.rq-bad textarea { border-color: #B3261E; background: #FFF7F6; }
-  .rq-submit {
-    margin-top: 4px;
-    font: inherit;
-    font-size: 15px;
-    font-weight: 800;
-    color: #FFF6E8;
-    background: #571C2B;
-    border: 0;
-    border-radius: 12px;
-    padding: 15px 18px;
-    cursor: pointer;
-    width: 100%;
-  }
-  .rq-submit:active { transform: translateY(1px); }
-  .rq-hint { margin: 2px 0 0; font-size: 11.5px; line-height: 1.8; color: #8A6A62; }
-  .rq-note { margin: 0; font-size: 12px; line-height: 1.8; color: #6B5B57; min-height: 0; }
+  .rq-field.rq-bad input, .rq-field.rq-bad textarea { border-color: #B3261E; background: #FFF7F6; }
+  .rq-note { margin: 4px 0 0; font-size: 12px; line-height: 1.8; color: #6B5B57; }
   .rq-note.rq-err { color: #B3261E; font-weight: 700; }
-  .rq-note a { color: #571C2B; font-weight: 700; }
-  @media (max-width: 430px) {
-    .rq-grid { grid-template-columns: 1fr; }
+  .rq-note a { color: #571C2B; font-weight: 800; }
+  .rq-hint { margin: 6px 0 0; font-size: 11.5px; line-height: 1.8; color: #8A6A62; }
+  @media (min-width: 640px) {
+    .rq-sheet { inset: auto 50% 0 50%; width: 460px; transform: translateX(50%); top: 0; border-radius: 18px 18px 0 0; box-shadow: 0 20px 60px rgba(40,15,20,.35); }
   }
 </style>
 <script>
 (function () {
   var path = location.pathname;
   var hash = location.hash.slice(1);
-  var route = (path && path !== '/' && path !== '/index.html') ? path : (hash ? decodeURIComponent(hash) : '/');
+  var route = (path && path !== '/' && path !== '/index.html') ? path : (hash && hash.indexOf('rq-') !== 0 ? decodeURIComponent(hash) : '/');
   window.instinctFile = {
     initialRoute: route,
     route: function (p) { try { history.replaceState(null, '', '#' + p); } catch (e) {} },
@@ -92,140 +155,342 @@
 <body>
 <div id="root"></div>
 
-<section class="c-sec rq-order" id="order" hidden>
-  <div class="c-head"><h2 class="c-h2">اطلبي من الموقع</h2><span class="rq-count">خطوة واحدة</span></div>
-  <form class="rq-form" id="rq-form" novalidate>
-    <div class="rq-grid">
+<div class="rq-sheet" id="rq-cart" hidden>
+  <div class="rq-sheet-top">
+    <h2>السلة</h2>
+    <button class="rq-x" type="button" data-close aria-label="إغلاق">×</button>
+  </div>
+  <div class="rq-sheet-body" id="rq-items"></div>
+  <div class="rq-sheet-foot">
+    <div class="rq-total-row"><span>إجمالي القطع (بدون التوصيل)</span><strong id="rq-cart-total">0 ر.س</strong></div>
+    <button class="rq-primary" type="button" id="rq-go-checkout">إتمام الطلب</button>
+    <p class="rq-hint">الدفع عند الاستلام. التوصيل يُحسب حسب المدينة ويُتفق عليه على واتساب.</p>
+  </div>
+</div>
+
+<div class="rq-sheet" id="rq-checkout" hidden>
+  <div class="rq-sheet-top">
+    <h2>إتمام الطلب</h2>
+    <button class="rq-x" type="button" data-close aria-label="إغلاق">×</button>
+  </div>
+  <div class="rq-sheet-body">
+    <div class="rq-summary" id="rq-summary"></div>
+    <form class="rq-form" id="rq-form" novalidate>
       <label class="rq-field"><span>الاسم</span><input name="name" type="text" autocomplete="name" placeholder="اسمك" required></label>
       <label class="rq-field"><span>رقم الجوال</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xxxxxxxx" required></label>
       <label class="rq-field"><span>المدينة</span><input name="city" type="text" autocomplete="address-level2" placeholder="الخرج" required></label>
-      <label class="rq-field"><span>القطعة</span>
-        <select name="item" required>
-          <option value="">اختاري القطعة</option>
-          <option value="إسوارة تنس|248">إسوارة تنس — 248 ر.س</option>
-          <option value="طقم ثلاث أساور|49">طقم ثلاث أساور — 49 ر.س</option>
-          <option value="بوكس هدايا ذهبي|80">بوكس هدايا ذهبي — 80 ر.س</option>
-        </select>
-      </label>
-      <label class="rq-field rq-wide"><span>الكمية</span><input name="qty" type="number" min="1" max="20" step="1" value="1" inputmode="numeric" required></label>
-    </div>
-    <label class="rq-field"><span>العنوان بالتفصيل</span><textarea name="address" rows="2" placeholder="الحي، الشارع، رقم المبنى، علامة قريبة" required></textarea></label>
-    <label class="rq-field"><span>ملاحظات <em>(اختياري)</em></span><textarea name="notes" rows="2" placeholder="مقاس، تغليف هدية، وقت مناسب للتوصيل"></textarea></label>
-    <button type="submit" class="rq-submit">إرسال الطلب على واتساب</button>
-    <p class="rq-hint">مفيش دفع أونلاين. بياناتك بتتحول لرسالة واتساب جاهزة، والدفع عند الاستلام.</p>
-    <p class="rq-note" id="rq-note" role="status" aria-live="polite"></p>
-  </form>
-</section>
+      <label class="rq-field"><span>العنوان بالتفصيل</span><textarea name="address" rows="2" placeholder="الحي، الشارع، رقم المبنى، علامة قريبة" required></textarea></label>
+      <label class="rq-field"><span>ملاحظات <em>(اختياري)</em></span><textarea name="notes" rows="2" placeholder="مقاس، تغليف هدية، وقت مناسب للتوصيل"></textarea></label>
+      <button class="rq-primary" type="submit" id="rq-send">إرسال الطلب على واتساب</button>
+      <p class="rq-note" id="rq-note" role="status" aria-live="polite"></p>
+      <p class="rq-hint">مفيش دفع أونلاين. بياناتك بتتحول لرسالة واتساب جاهزة، والدفع عند الاستلام.</p>
+    </form>
+  </div>
+</div>
 
 <script src="/main.js"></script>
 <script>
 (function () {
   var WA = '966556854162';
-  var section = document.getElementById('order');
+  var KEY = 'rq_cart_v1';
+  var cart = [];
+  var cartSheet = document.getElementById('rq-cart');
+  var checkSheet = document.getElementById('rq-checkout');
+  var itemsBox = document.getElementById('rq-items');
+  var summaryBox = document.getElementById('rq-summary');
+  var cartTotal = document.getElementById('rq-cart-total');
   var form = document.getElementById('rq-form');
   var note = document.getElementById('rq-note');
 
-  function place() {
-    var contact = document.querySelector('main.file-card .c-contact');
-    var foot = document.querySelector('main.file-card footer.c-foot');
-    var anchor = contact || foot;
-    if (anchor && anchor.parentNode) {
-      anchor.parentNode.insertBefore(section, anchor);
-      section.hidden = false;
-      return true;
-    }
-    return false;
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      var parsed = raw ? JSON.parse(raw) : [];
+      cart = Array.isArray(parsed) ? parsed.filter(function (r) { return r && r.name && r.price >= 0; }) : [];
+    } catch (e) { cart = []; }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {}
+  }
+  function money(n) { return n.toLocaleString('en-US') + ' ر.س'; }
+  function count() { return cart.reduce(function (s, r) { return s + r.qty; }, 0); }
+  function total() { return cart.reduce(function (s, r) { return s + r.qty * r.price; }, 0); }
+  function find(name) {
+    for (var i = 0; i < cart.length; i++) { if (cart[i].name === name) return cart[i]; }
+    return null;
   }
 
-  var tries = 0;
-  (function waitForApp() {
-    if (place() || tries++ > 40) { section.hidden = false; return; }
-    setTimeout(waitForApp, 150);
-  })();
+  /* ---------- header cart button ---------- */
+  var badgeEl = null;
+  function buildCartButton() {
+    var bar = document.querySelector('.c-bar');
+    if (!bar || bar.querySelector('.rq-cart-btn')) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'rq-cart-btn';
+    b.setAttribute('aria-label', 'السلة');
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1.2 11a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span>السلة</span><span class="rq-cart-count" id="rq-count">0</span>';
+    b.addEventListener('click', function () { openSheet('cart'); });
+    bar.appendChild(b);
+    badgeEl = b.querySelector('#rq-count');
+    paintCount();
+  }
+  function paintCount() {
+    if (!badgeEl) return;
+    var n = count();
+    badgeEl.textContent = n;
+    badgeEl.setAttribute('data-empty', n ? '0' : '1');
+  }
 
+  /* ---------- add to cart buttons ---------- */
+  function addButton(name, price, img, big) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'rq-add' + (big ? ' rq-add-lg' : '');
+    b.textContent = 'أضيفي للسلة';
+    b.addEventListener('click', function () {
+      var row = find(name);
+      if (row) { row.qty += 1; }
+      else { cart.push({ name: name, price: price, img: img, qty: 1 }); }
+      save(); paintCount(); renderCart();
+      b.textContent = 'تمت الإضافة ✓';
+      b.classList.add('rq-added');
+      setTimeout(function () {
+        b.textContent = 'أضيفي للسلة';
+        b.classList.remove('rq-added');
+      }, 1600);
+    });
+    return b;
+  }
+
+  function decorate() {
+    buildCartButton();
+    // homepage cards
+    var cards = document.querySelectorAll('article.c-item');
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      if (card.getAttribute('data-rq') === '1') continue;
+      var nameEl = card.querySelector('.c-name');
+      var priceEl = card.querySelector('.c-price span');
+      var imgEl = card.querySelector('.c-shot img');
+      var body = card.querySelector('.c-body');
+      if (!nameEl || !priceEl || !body) continue;
+      var price = parseInt(String(priceEl.textContent).replace(/[^\d]/g, ''), 10);
+      if (isNaN(price)) continue;
+      body.appendChild(addButton(nameEl.textContent.trim(), price, imgEl ? imgEl.currentSrc || imgEl.src : '', false));
+      card.setAttribute('data-rq', '1');
+    }
+    // piece page
+    var head = document.querySelector('.c-detail-head');
+    if (head && head.getAttribute('data-rq') !== '1') {
+      var h1 = head.querySelector('.c-detail-name');
+      var pEl = head.querySelector('.c-detail-price span');
+      var shot = document.querySelector('.c-detail-shot img');
+      if (h1 && pEl) {
+        var p2 = parseInt(String(pEl.textContent).replace(/[^\d]/g, ''), 10);
+        if (!isNaN(p2)) {
+          head.appendChild(addButton(h1.textContent.trim(), p2, shot ? shot.currentSrc || shot.src : '', true));
+          head.setAttribute('data-rq', '1');
+        }
+      }
+    }
+  }
+
+  /* ---------- cart rendering ---------- */
+  function renderCart() {
+    itemsBox.textContent = '';
+    if (!cart.length) {
+      var empty = document.createElement('div');
+      empty.className = 'rq-empty';
+      empty.innerHTML = 'السلة فاضية لحد الآن.<br><a href="/" data-rq-close>اختاري قطعة من المتجر</a>';
+      empty.querySelector('[data-rq-close]').addEventListener('click', function (e) { e.preventDefault(); closeAll(); history.replaceState(null, '', '/'); });
+      itemsBox.appendChild(empty);
+      cartTotal.textContent = money(0);
+      document.getElementById('rq-go-checkout').disabled = true;
+      return;
+    }
+    document.getElementById('rq-go-checkout').disabled = false;
+    cart.forEach(function (row) {
+      var el = document.createElement('div');
+      el.className = 'rq-row-item';
+
+      var img = document.createElement('img');
+      img.src = row.img || '/assets/AMDLOWPB.jpg';
+      img.alt = row.name;
+
+      var mid = document.createElement('div');
+      var nm = document.createElement('p');
+      nm.className = 'rq-item-name';
+      nm.textContent = row.name;
+      var meta = document.createElement('span');
+      meta.className = 'rq-item-meta';
+      meta.textContent = money(row.price) + ' للقطعة';
+      var line = document.createElement('div');
+      line.className = 'rq-item-line';
+      line.textContent = 'الإجمالي: ' + money(row.price * row.qty);
+      mid.appendChild(nm); mid.appendChild(meta); mid.appendChild(line);
+
+      var side = document.createElement('div');
+      side.className = 'rq-item-side';
+      var step = document.createElement('div');
+      step.className = 'rq-stepper';
+      var minus = document.createElement('button');
+      minus.type = 'button'; minus.textContent = '−'; minus.setAttribute('aria-label', 'أنقص');
+      var qty = document.createElement('span');
+      qty.textContent = row.qty;
+      var plus = document.createElement('button');
+      plus.type = 'button'; plus.textContent = '+'; plus.setAttribute('aria-label', 'أزيد');
+      step.appendChild(plus); step.appendChild(qty); step.appendChild(minus);
+      var rm = document.createElement('button');
+      rm.type = 'button'; rm.className = 'rq-remove'; rm.textContent = 'حذف';
+
+      minus.addEventListener('click', function () {
+        row.qty -= 1;
+        if (row.qty < 1) { cart = cart.filter(function (r) { return r.name !== row.name; }); }
+        save(); paintCount(); renderCart();
+      });
+      plus.addEventListener('click', function () {
+        row.qty += 1; save(); paintCount(); renderCart();
+      });
+      rm.addEventListener('click', function () {
+        cart = cart.filter(function (r) { return r.name !== row.name; });
+        save(); paintCount(); renderCart();
+      });
+
+      side.appendChild(step); side.appendChild(rm);
+      el.appendChild(img); el.appendChild(mid); el.appendChild(side);
+      itemsBox.appendChild(el);
+    });
+    cartTotal.textContent = money(total());
+  }
+
+  function renderSummary() {
+    summaryBox.textContent = '';
+    cart.forEach(function (row) {
+      var l = document.createElement('div');
+      l.className = 'rq-summary-line';
+      var a = document.createElement('span');
+      a.textContent = row.name + ' × ' + row.qty;
+      var b = document.createElement('b');
+      b.textContent = money(row.price * row.qty);
+      l.appendChild(a); l.appendChild(b);
+      summaryBox.appendChild(l);
+    });
+    var t = document.createElement('div');
+    t.className = 'rq-summary-total';
+    var ts = document.createElement('span');
+    ts.textContent = 'الإجمالي (بدون التوصيل)';
+    var tv = document.createElement('span');
+    tv.textContent = money(total());
+    t.appendChild(ts); t.appendChild(tv);
+    summaryBox.appendChild(t);
+  }
+
+  /* ---------- sheets ---------- */
+  function openSheet(which) {
+    cartSheet.hidden = which !== 'cart';
+    checkSheet.hidden = which !== 'checkout';
+    document.documentElement.style.overflow = 'hidden';
+    if (which === 'cart') renderCart();
+    if (which === 'checkout') {
+      if (!cart.length) { openSheet('cart'); return; }
+      renderSummary();
+    }
+    try { history.replaceState(null, '', which === 'cart' ? '#rq-cart' : '#rq-checkout'); } catch (e) {}
+    window.scrollTo(0, 0);
+  }
+  function closeAll() {
+    cartSheet.hidden = true;
+    checkSheet.hidden = true;
+    document.documentElement.style.overflow = '';
+    try { history.replaceState(null, '', location.pathname === '/' ? '/' : location.pathname); } catch (e) {}
+  }
+  document.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', closeAll); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+  document.getElementById('rq-go-checkout').addEventListener('click', function () { openSheet('checkout'); });
+
+  /* ---------- checkout ---------- */
+  function el(n) { return form.elements.namedItem(n); }
+  function fieldOf(node) { return node.closest('.rq-field'); }
   function setNote(text, bad, link) {
     note.className = 'rq-note' + (bad ? ' rq-err' : '');
     note.textContent = '';
     if (text) note.appendChild(document.createTextNode(text + ' '));
     if (link) {
       var a = document.createElement('a');
-      a.href = link;
-      a.target = '_blank';
-      a.rel = 'noopener';
+      a.href = link; a.target = '_blank'; a.rel = 'noopener';
       a.textContent = 'اضغطي هنا لإرسال الطلب';
       note.appendChild(a);
     }
   }
 
-  function fieldOf(el) { return el.closest('.rq-field'); }
-
-  function el(n) { return form.elements.namedItem(n); }
-
   form.addEventListener('submit', function (e) {
     e.preventDefault();
+    if (!cart.length) { openSheet('cart'); return; }
     var name = (el('name').value || '').trim();
     var phone = (el('phone').value || '').trim();
     var city = (el('city').value || '').trim();
     var address = (el('address').value || '').trim();
     var notes = (el('notes').value || '').trim();
-    var qty = parseInt(el('qty').value, 10);
-    var picked = (el('item').value || '').split('|');
-    var item = picked[0] || '';
-    var price = parseInt(picked[1], 10) || 0;
 
-    var problems = [];
-    [el('name'), el('phone'), el('city'), el('address'), el('item')].forEach(function (node) {
-      var wrap = fieldOf(node);
-      if (wrap) wrap.classList.remove('rq-bad');
-    });
-
-    if (!name) problems.push(el('name'));
-    if (!phone || phone.replace(/\D/g, '').length < 9) problems.push(el('phone'));
-    if (!city) problems.push(el('city'));
-    if (!address) problems.push(el('address'));
-    if (!item) problems.push(el('item'));
-
+    var checks = [
+      { node: el('name'), bad: !name },
+      { node: el('phone'), bad: !phone || phone.replace(/\D/g, '').length < 9 },
+      { node: el('city'), bad: !city },
+      { node: el('address'), bad: !address }
+    ];
+    checks.forEach(function (c) { var w = fieldOf(c.node); if (w) w.classList.remove('rq-bad'); });
+    var problems = checks.filter(function (c) { return c.bad; });
     if (problems.length) {
-      var labels = problems.map(function (node) {
-        var wrap = fieldOf(node);
-        if (wrap) wrap.classList.add('rq-bad');
-        var span = wrap && wrap.querySelector('span');
-        return span ? span.textContent.replace('(اختياري)', '').trim() : '';
+      var labels = problems.map(function (c) {
+        var w = fieldOf(c.node);
+        if (w) w.classList.add('rq-bad');
+        var s = w && w.querySelector('span');
+        return s ? s.textContent.replace('(اختياري)', '').trim() : '';
       });
-      problems[0].focus();
+      problems[0].node.focus();
       setNote('ناقص: ' + labels.join(' · '), true);
       return;
     }
 
-    if (!qty || qty < 1) qty = 1;
-    var total = price * qty;
+    var lines = ['طلب جديد من متجر رونق', ''];
+    cart.forEach(function (row, i) {
+      lines.push((i + 1) + ') ' + row.name + ' × ' + row.qty + ' = ' + money(row.price * row.qty));
+    });
+    lines.push('');
+    lines.push('الإجمالي: ' + money(total()) + ' (بدون التوصيل)');
+    lines.push('');
+    lines.push('الاسم: ' + name);
+    lines.push('الجوال: ' + phone);
+    lines.push('المدينة: ' + city);
+    lines.push('العنوان: ' + address);
+    lines.push('ملاحظات: ' + (notes || 'لا يوجد'));
 
-    var lines = [
-      'طلب جديد من متجر رونق',
-      '',
-      'الاسم: ' + name,
-      'الجوال: ' + phone,
-      'المدينة: ' + city,
-      'العنوان: ' + address,
-      'القطعة: ' + item + (price ? ' — ' + price + ' ر.س' : ''),
-      'الكمية: ' + qty,
-      'الإجمالي: ' + total + ' ر.س',
-      'ملاحظات: ' + (notes || 'لا يوجد')
-    ];
     var url = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(lines.join('\n'));
-
     var win = window.open(url, '_blank');
     if (win) {
+      cart = []; save(); paintCount(); renderCart();
       setNote('تم تجهيز الرسالة في واتساب — اضغطي إرسال هناك لإتمام الطلب.', false, url);
     } else {
       setNote('المتصفح منع فتح واتساب.', true, url);
     }
   });
-
   form.addEventListener('input', function (e) {
-    var field = fieldOf(e.target);
-    if (field) field.classList.remove('rq-bad');
+    var f = fieldOf(e.target);
+    if (f) f.classList.remove('rq-bad');
   });
+
+  /* ---------- boot ---------- */
+  load();
+  paintCount();
+  var tries = 0;
+  (function wait() {
+    decorate();
+    if (tries++ > 40) return;
+    setTimeout(wait, 150);
+  })();
+  if (location.hash === '#rq-cart') openSheet('cart');
+  if (location.hash === '#rq-checkout') openSheet('checkout');
 })();
 </script>
 </body>
